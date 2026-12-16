@@ -123,6 +123,7 @@ function frame(now){var t=(now-t0)/1000;draw(free?Math.max(t,DUR+5):t);requestAn
 requestAnimationFrame(frame);
 (function(){
   var bgm=document.getElementById('bgm');
+  bgm.loop=true;
   function tryPlay(){
     if(!bgm.paused)return;
     var p=bgm.play();
@@ -132,7 +133,9 @@ requestAnimationFrame(frame);
     ['pointerdown','keydown','touchend'].forEach(function(ev){window.removeEventListener(ev,tryPlay,true);});
   }
   bgm.addEventListener('playing',onPlaying);
+  bgm.addEventListener('ended',function(){bgm.currentTime=0;tryPlay();});
   bgm.addEventListener('canplay',tryPlay,{once:true});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&bgm.paused)tryPlay();});
   ['pointerdown','keydown','touchend'].forEach(function(ev){window.addEventListener(ev,tryPlay,{capture:true,passive:true});});
   tryPlay();
 })();
